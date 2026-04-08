@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ExperienceLevel {
+  JUNIOR
+  MID
+  SENIOR
+}
+
+enum Verdict {
+  POOR
+  AVERAGE
+  GOOD
+  EXCELLENT
+}
+
+model InterviewSession {
+  id              Int       @id @default(autoincrement())
+  candidateName   String
+
+  roleId          Int
+  role            Role      @relation(fields: [roleId], references: [id])
+
+  level           ExperienceLevel
+  meetingLink     String?
+
+  startedAt       DateTime  @default(now())
+  endedAt         DateTime?
+
+  // ✅ relations
+  answers         Answer[]
+  finalEvaluation SessionEvaluation?
+
+  createdAt       DateTime  @default(now())
+
+  @@index([roleId, level])
+  @@index([createdAt])
+}
+
+model Question {
+  id        Int      @id @default(autoincrement())
+
+  roleId    Int
+  role      Role     @relation(fields: [roleId], references: [id])
+
+  level     ExperienceLevel
+  text      String   @db.Text
+
+  // ✅ reverse relation for Answer
+  answers   Answer[]
+
+  // ✅ self-referencing follow-up graph
+  followUps     Question[] @relation("QuestionFollowUps")
+  followUpOf    Question[] @relation("QuestionFollowUps")
+
+  createdAt DateTime @default(now())
+
+  @@index([roleId, level])
+}
+
+model Answer {
+  id          Int              @id @default(autoincrement())
+
+  sessionId   Int
+  session     InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  questionId  Int
+  question    Question         @relation(fields: [questionId], references: [id])
+
+  transcript  String           @db.Text
+
+  // ✅ 1-1 relation
+  aiEvaluation AnswerEvaluation?
+
+  createdAt   DateTime         @default(now())
+
+  @@index([sessionId])
+  @@index([questionId])
+}
+
+model AnswerEvaluation {
+  id        Int     @id @default(autoincrement())
+
+  answerId  Int     @unique
+  answer    Answer  @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  score     Float
+  verdict   Verdict
+
+  summary   String  @db.Text
+
+  strengths Json
+  weaknesses Json
+
+  understanding      Int
+  correctness        Int
+  depth              Int
+  clarity            Int
+  structure          Int
+  practicalThinking  Int
+
+  rawResponse Json?
+
+  createdAt DateTime @default(now())
+}
+
+model SessionEvaluation {
+  id            Int       @id @default(autoincrement())
+
+  sessionId     Int       @unique
+  session       InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  overallScore  Float
+  verdict       Verdict
+
+  summary       String    @db.Text
+
+  strengths     Json
+  weaknesses    Json
+
+  avgUnderstanding      Float
+  avgCorrectness        Float
+  avgDepth              Float
+  avgClarity            Float
+  avgStructure          Float
+  avgPracticalThinking  Float
+
+  recommendation String?
+
+  rawResponse   Json?
+
+  createdAt     DateTime  @default(now())
+}
+
+model Role {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+
+  // ✅ REQUIRED reverse relations
+  sessions  InterviewSession[]
+  questions Question[]
+
+  createdAt DateTime  @default(now())
+}
