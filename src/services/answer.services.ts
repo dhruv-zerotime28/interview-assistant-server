@@ -165,7 +165,26 @@ export const getSessionEvaluationService = async (sessionId: number) => {
       rawResponse: parsed,
     };
 
-    console.log("Final session evaluation:", finalData);
+    const addSessionEvaluation = await prisma.sessionEvaluation.create({
+      data: {
+        sessionId,
+        overallScore: finalData.overallScore,
+        verdict: finalData.verdict,
+        summary: finalData.summary,
+        strengths: finalData.strengths,
+        weaknesses: finalData.weaknesses,
+        avgUnderstanding: finalData.avgUnderstanding,
+        avgCorrectness: finalData.avgCorrectness,
+        avgDepth: finalData.avgDepth,
+        avgClarity: finalData.avgClarity,
+        avgStructure: finalData.avgStructure,
+        avgPracticalThinking: finalData.avgPracticalThinking,
+        recommendation: finalData.recommendation,
+        rawResponse: JSON.stringify(finalData.rawResponse),
+      },
+    });
+
+    console.log("Session evaluation saved with ID:", addSessionEvaluation.id);  
     return finalData;
   } catch (error) {
     console.error("Error fetching session evaluation:", error);

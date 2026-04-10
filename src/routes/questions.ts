@@ -1,9 +1,12 @@
 import { Router} from "express";
-import { getQuestionsByRoleAndLevelController } from "../controllers";
+import { getQuestionsByRoleAndLevelController,submitQuestionsController } from "../controllers";
 
 const questionRouter = Router();
 
 questionRouter.get("/bank", getQuestionsByRoleAndLevelController);
+questionRouter.post("/submit",submitQuestionsController);
+
+
 
 // Generate questions using OpenAI
 // questionRouter.post("/generate", async (req: Request, res: Response) => {

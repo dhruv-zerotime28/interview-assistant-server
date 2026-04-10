@@ -3,11 +3,16 @@ import {
   getQuestionsByRoleAndLevel,
 } from "./questions.services";
 import { getAllRoles } from "./role.services";
-import { createNewSessionService } from "./session.services";
+import {
+  createNewSessionService,
+  getAllSessionsService,
+  getSessionByIdService,
+  getQuestionIdsService, 
+} from "./session.services";
 import {
   createAnswer,
   fetchAnswerEvaluationService,
-  getSessionEvaluationService,
+  getSessionEvaluationService, 
 } from "./answer.services";
 
 export {
@@ -18,4 +23,7 @@ export {
   createAnswer,
   fetchAnswerEvaluationService,
   getSessionEvaluationService,
+  getAllSessionsService,
+  getSessionByIdService,
+  getQuestionIdsService
 };

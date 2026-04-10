@@ -19,6 +19,7 @@ export function createSession(): Session {
 
 export function handleStart(ws: any, data: any, session: Session) {
   session.questionId = data.questionId;
+  session.sessionId = data.sessionId;
   session.seq = 0;
 
   const fileName = `recording-${data.questionId}-${Date.now()}.webm`;
@@ -50,12 +51,12 @@ export function handleBinary(ws: any, message: Buffer, session: Session) {
 }
 
 export function handleEnd(ws: any, data: any, session: Session) {
-  console.log("END:", session.questionId);
+  console.log("END:", session.questionId,session.sessionId);
   if (!session.writeStream || !session.filePath) return;
 
   const filePath = session.filePath;
   const questionId = session.questionId;
-
+  const sessionId = session.sessionId;
   // ✅ WAIT for file to finish writing
   session.writeStream.end(async () => {
     console.log("✅ File fully written");
@@ -71,12 +72,13 @@ export function handleEnd(ws: any, data: any, session: Session) {
       }
 
       const addAnswerToDb = await createAnswer({
-        sessionId: session.sessionId || 8,
+        sessionId: sessionId || 8,
         questionId: questionId!,
         transcript: text,
         aiEvaluation: review,
       });
 
+      console.log("Answer saved to DB:", addAnswerToDb);
       ws.send(
         JSON.stringify({
           type: "QUESTION_REVIEW",

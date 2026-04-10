@@ -19,6 +19,7 @@ export const transcribeAudioFile = async (
       file: fs.createReadStream(filePath),
       model: "gpt-4o-transcribe",
     });
+    console.log("Transcription result for question", questionId, ":", transcription.text);
     return transcription.text;
   } catch (error) {
     console.error("Error processing audio:", error);
@@ -26,6 +27,7 @@ export const transcribeAudioFile = async (
     // throw error;
   }
 };
+
 
 function cleanJsonString(content: string): string {
   return content
@@ -93,7 +95,7 @@ export const getQuestionsReview = async (
 
     // ✅ Valid data
     const validData = validation.data;
-
+    console.log("✅ Valid AI review for question:", validData);
     return validData;
   } catch (error) {
     console.error("Error getting review:", error);
